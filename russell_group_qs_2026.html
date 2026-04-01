@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Russell Group — QS Subject Rankings 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f9f8f6; color: #1a1a18; padding: 24px; }
+h1 { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: #5f5e5a; margin-bottom: 20px; }
+.wrap { max-width: 1200px; margin: 0 auto; }
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab { padding: 5px 14px; border: 0.5px solid #c0beb5; border-radius: 20px; font-size: 13px; cursor: pointer; background: #fff; color: #5f5e5a; }
+.tab.active { background: #f1efe8; color: #1a1a18; border-color: #888780; font-weight: 500; }
+.tab:hover { background: #f1efe8; }
+
+/* Tables */
+.table-wrap { border: 0.5px solid #d3d1c7; border-radius: 12px; overflow: hidden; overflow-x: auto; background: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { background: #f1efe8; padding: 7px 9px; text-align: center; font-weight: 500; font-size: 10px; color: #5f5e5a; border-bottom: 0.5px solid #d3d1c7; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+th.left { text-align: left; }
+td { padding: 6px 9px; border-bottom: 0.5px solid #d3d1c7; color: #1a1a18; text-align: center; white-space: nowrap; }
+td.left { text-align: left; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #f9f8f6; }
+
+/* Liverpool row highlight */
+.liv-row td { background: #eff6ff44; }
+.liv-row td.left { font-weight: 500; color: #1d4ed8; }
+.liv-row:hover td { background: #dbeafe55; }
+
+/* Delta pills */
+.delta-pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+.dp-up { background: #e1f5ee; color: #0f6e56; }
+.dp-dn { background: #fcebeb; color: #a32d2d; }
+.dp-eq { background: #f1efe8; color: #5f5e5a; }
+
+/* Matrix cell colours */
+.c-gold  { background: #fac77533; color: #633806; font-weight: 600; }   /* best in row */
+.c-t50   { background: #e1f5ee;   color: #085041; }                      /* top 50 */
+.c-t100  { background: #e6f1fb55; color: #185fa5; }                      /* top 100 */
+.c-low   { color: #5f5e5a; }                                              /* 101-200 */
+.c-none  { color: #d3d1c7; font-size: 10px; }                            /* absent */
+/* Liverpool column cells */
+.c-liv-gold { background: #2563eb22; color: #1e3a8a; font-weight: 700; border-left: 2px solid #2563eb; border-right: 2px solid #2563eb; }
+.c-liv      { background: #eff6ff;   color: #1d4ed8; border-left: 2px solid #2563eb; border-right: 2px solid #2563eb; }
+.c-liv-t50  { background: #dbeafe;   color: #1e3a8a; border-left: 2px solid #2563eb; border-right: 2px solid #2563eb; }
+.c-liv-low  { background: #eff6ff55; color: #3b82f6; border-left: 2px solid #2563eb; border-right: 2px solid #2563eb; }
+.c-liv-none { color: #93c5fd; font-size: 10px; border-left: 2px solid #2563eb; border-right: 2px solid #2563eb; }
+/* Liverpool column header */
+th.liv-header { background: #1d4ed8; color: #fff; border-left: 2px solid #1d4ed8; border-right: 2px solid #1d4ed8; }
+
+/* Filter buttons */
+.filter-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+.filter-btn { padding: 3px 10px; border: 0.5px solid #c0beb5; border-radius: 12px; font-size: 11px; cursor: pointer; background: #fff; color: #5f5e5a; }
+.filter-btn.on { background: #f1efe8; color: #1a1a18; font-weight: 500; border-color: #888780; }
+.filter-btn:hover { background: #f1efe8; }
+
+/* Legend */
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: #5f5e5a; margin-bottom: 10px; }
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.legend-dot { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+
+/* H2H */
+.h2h-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.h2h-card { border: 0.5px solid #d3d1c7; border-radius: 10px; padding: .75rem 1rem; background: #fff; }
+.h2h-title { font-size: 12px; font-weight: 500; margin-bottom: 7px; color: #5f5e5a; display: flex; justify-content: space-between; align-items: center; }
+.h2h-outcome { font-size: 11px; }
+.h2h-bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; margin-bottom: 3px; }
+.h2h-w { background: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; font-weight: 500; }
+.h2h-t { background: #b4b2a9; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+.h2h-l { background: #f09595; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; font-weight: 500; }
+.h2h-labels { display: flex; justify-content: space-between; font-size: 10px; color: #5f5e5a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Russell Group — QS World University Rankings by Subject 2026</h1>
+  <p class="subtitle">24 members · 55 specific subjects · Broad category aggregates excluded · Liverpool highlighted in blue</p>
+
+  <div class="tabs">
+    <div class="tab active" onclick="show('overview')">Overview</div>
+    <div class="tab" onclick="show('matrix')">Subject matrix</div>
+    <div class="tab" onclick="show('h2h')">Liverpool head-to-head</div>
+    <div class="tab" onclick="show('chart')">Chart</div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview">
+    <p style="font-size:12px;color:#5f5e5a;margin-bottom:10px">Sorted by Top 100 count. Δ shows change vs 2025. Liverpool highlighted in blue.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="left" rowspan="2" style="vertical-align:bottom">#</th>
+            <th class="left" rowspan="2" style="vertical-align:bottom">University</th>
+            <th rowspan="2" style="vertical-align:bottom">Subjects</th>
+            <th rowspan="2" style="vertical-align:bottom">Top 10</th>
+            <th colspan="2" style="border-bottom:0.5px solid #d3d1c7">Top 50</th>
+            <th colspan="2" style="border-bottom:0.5px solid #d3d1c7">Top 100</th>
+            <th colspan="2" style="border-bottom:0.5px solid #d3d1c7">Top 200</th>
+            <th rowspan="2" style="vertical-align:bottom">Best rank</th>
+          </tr>
+          <tr><th>2026</th><th>Δ</th><th>2026</th><th>Δ</th><th>2026</th><th>Δ</th></tr>
+        </thead>
+        <tbody id="overview-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MATRIX -->
+  <div id="tab-matrix" style="display:none">
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#fac77533;border:1px solid #fac775"></span>Best in row</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#e1f5ee"></span>Top 50</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#e6f1fb55;border:0.5px solid #b5d4f4"></span>Top 100</span>
+      <span class="legend-item"><span class="legend-dot" style="background:transparent;border:0.5px solid #d3d1c7"></span>101–200 / absent</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#dbeafe;border:1px solid #2563eb"></span>Liverpool</span>
+    </div>
+    <div class="filter-row" id="filter-row">
+      <span style="font-size:11px;color:#5f5e5a">Show:</span>
+      <div class="filter-btn on" onclick="filterMatrix('all',this)">All subjects</div>
+      <div class="filter-btn" onclick="filterMatrix('liv_ranked',this)">Liverpool ranked</div>
+      <div class="filter-btn" onclick="filterMatrix('liv_top100',this)">Liverpool top 100</div>
+      <div class="filter-btn" onclick="filterMatrix('liv_best',this)">Liverpool best in row</div>
+    </div>
+    <div class="table-wrap">
+      <table id="matrix-table">
+        <thead id="matrix-head"></thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- H2H -->
+  <div id="tab-h2h" style="display:none">
+    <p style="font-size:12px;color:#5f5e5a;margin-bottom:10px">Liverpool vs each Russell Group member in shared subjects only. Blue = Liverpool ranked higher.</p>
+    <div class="h2h-grid" id="h2h-grid"></div>
+  </div>
+
+  <!-- CHART -->
+  <div id="tab-chart" style="display:none">
+    <p style="font-size:12px;color:#5f5e5a;margin-bottom:10px">Subjects per rank band, sorted by Top 100 count. Liverpool in blue.</p>
+    <div style="position:relative;width:100%;height:820px"><canvas id="main-chart"></canvas></div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:#5f5e5a">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:#ba7517;display:inline-block"></span>Top 50</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:#378add;display:inline-block"></span>51–100</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:#b5d4f4;display:inline-block"></span>101–200</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:#d3d1c7;display:inline-block"></span>201+</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const SHORTS = ["Birmingham","Bristol","Cambridge","Cardiff","Durham","Edinburgh","Exeter","Glasgow","Imperial","King's","Leeds","Liverpool","LSE","Manchester","Newcastle","Nottingham","Oxford","Queen Mary","Queen's Belfast","Sheffield","Southampton","UCL","Warwick","York"];
+
+const summary = [
+  {s:"Cambridge",      subj:47, top10:41, top50:47, top100:47, top200:47, best:1,  t50_25:45, t100_25:45, t200_25:45},
+  {s:"Edinburgh",      subj:48, top10:4,  top50:36, top100:45, top200:48, best:6,  t50_25:32, t100_25:45, t200_25:47},
+  {s:"Manchester",     subj:46, top10:3,  top50:29, top100:45, top200:45, best:5,  t50_25:30, t100_25:45, t200_25:46},
+  {s:"UCL",            subj:46, top10:12, top50:39, top100:45, top200:46, best:1,  t50_25:42, t100_25:46, t200_25:46},
+  {s:"Oxford",         subj:43, top10:38, top50:43, top100:43, top200:43, best:1,  t50_25:43, t100_25:43, t200_25:43},
+  {s:"Bristol",        subj:43, top10:0,  top50:10, top100:33, top200:43, best:15, t50_25:8,  t100_25:26, t200_25:40},
+  {s:"King's",         subj:40, top10:2,  top50:26, top100:32, top200:38, best:2,  t50_25:23, t100_25:31, t200_25:39},
+  {s:"Leeds",          subj:49, top10:0,  top50:12, top100:29, top200:47, best:11, t50_25:12, t100_25:31, t200_25:46},
+  {s:"Glasgow",        subj:46, top10:0,  top50:6,  top100:26, top200:46, best:16, t50_25:7,  t100_25:24, t200_25:43},
+  {s:"Imperial",       subj:28, top10:13, top50:25, top100:26, top200:28, best:4,  t50_25:25, t100_25:26, t200_25:28},
+  {s:"Birmingham",     subj:45, top10:1,  top50:7,  top100:23, top200:42, best:9,  t50_25:6,  t100_25:24, t200_25:41},
+  {s:"Durham",         subj:36, top10:3,  top50:10, top100:22, top200:27, best:4,  t50_25:8,  t100_25:21, t200_25:25},
+  {s:"Nottingham",     subj:45, top10:1,  top50:2,  top100:22, top200:39, best:8,  t50_25:2,  t100_25:20, t200_25:38},
+  {s:"Warwick",        subj:34, top10:0,  top50:10, top100:20, top200:32, best:25, t50_25:8,  t100_25:19, t200_25:32},
+  {s:"Exeter",         subj:38, top10:0,  top50:11, top100:18, top200:31, best:18, t50_25:9,  t100_25:14, t200_25:27},
+  {s:"LSE",            subj:20, top10:13, top50:16, top100:18, top200:20, best:2,  t50_25:15, t100_25:20, t200_25:20},
+  {s:"Sheffield",      subj:44, top10:1,  top50:6,  top100:18, top200:38, best:1,  t50_25:5,  t100_25:14, t200_25:35},
+  {s:"Queen Mary",     subj:30, top10:0,  top50:3,  top100:14, top200:26, best:12, t50_25:3,  t100_25:11, t200_25:21},
+  {s:"Liverpool",      subj:39, top10:0,  top50:2,  top100:12, top200:32, best:11, t50_25:2,  t100_25:12, t200_25:28, isLiv:true},
+  {s:"Newcastle",      subj:41, top10:0,  top50:3,  top100:10, top200:33, best:22, t50_25:1,  t100_25:13, t200_25:31},
+  {s:"Southampton",    subj:37, top10:0,  top50:6,  top100:10, top200:25, best:13, t50_25:3,  t100_25:12, t200_25:26},
+  {s:"York",           subj:27, top10:0,  top50:3,  top100:9,  top200:18, best:16, t50_25:3,  t100_25:9,  t200_25:15},
+  {s:"Cardiff",        subj:35, top10:0,  top50:3,  top100:8,  top200:29, best:37, t50_25:2,  t100_25:6,  t200_25:25},
+  {s:"Queen's Belfast",subj:34, top10:0,  top50:2,  top100:6,  top200:24, best:19, t50_25:1,  t100_25:4,  t200_25:21},
+];
+
+const matrixRaw=[
+  {sub:"Accounting & Finance","Birmingham":"74","Bristol":"93","Cambridge":"7","Cardiff":"151-200","Durham":"58","Edinburgh":"42","Exeter":"101-150","Glasgow":"66","Imperial":"15","King's":"66","Leeds":"85","Liverpool":"101-150","LSE":"8","Manchester":"21","Newcastle":"201-250","Nottingham":"101-150","Oxford":"4","Queen Mary":"151-200","Queen's Belfast":"251-300","Sheffield":"101-150","Southampton":"87","UCL":"44","Warwick":"39","York":"301-375"},
+  {sub:"Agriculture & Forestry","Bristol":"151-200","Durham":"201-250","Edinburgh":"69","Leeds":"93","Newcastle":"101-150","Nottingham":"77","Queen's Belfast":"201-250"},
+  {sub:"Anatomy & Physiology","Birmingham":"29","Bristol":"50","Cambridge":"2","Edinburgh":"21","Exeter":"51-100","Glasgow":"16","Imperial":"12","King's":"23","Leeds":"37","Liverpool":"47","Manchester":"24","Newcastle":"101-200","Nottingham":"51-100","Oxford":"1","Sheffield":"51-100","UCL":"11","Warwick":"101-200"},
+  {sub:"Anthropology","Birmingham":"101-200","Bristol":"51-100","Cambridge":"3","Durham":"25","Edinburgh":"17","Exeter":"51-100","LSE":"8","Manchester":"20","Oxford":"1","Queen's Belfast":"101-200","Sheffield":"51-100","UCL":"4"},
+  {sub:"Archaeology","Birmingham":"201-260","Bristol":"51-100","Cambridge":"1","Cardiff":"51-100","Durham":"5","Edinburgh":"40","Exeter":"34","Glasgow":"41","King's":"101-150","Leeds":"201-260","Liverpool":"51-100","Manchester":"51-100","Newcastle":"51-100","Nottingham":"101-150","Oxford":"2","Queen's Belfast":"101-150","Sheffield":"35","Southampton":"30","UCL":"3","York":"16"},
+  {sub:"Architecture","Birmingham":"201-260","Cambridge":"13","Cardiff":"50","Edinburgh":"51-100","Glasgow":"151-200","Leeds":"201-260","Liverpool":"101-150","LSE":"51-100","Newcastle":"51-100","Nottingham":"51-100","Oxford":"42","Queen's Belfast":"201-260","Sheffield":"26","UCL":"1"},
+  {sub:"Art & Design","Cambridge":"43","Edinburgh":"89","Glasgow":"151-200","Imperial":"62","Leeds":"151-200","Newcastle":"151-200","Nottingham":"201-300","Oxford":"17","Southampton":"201-300","UCL":"58"},
+  {sub:"Biological Sciences","Birmingham":"91","Bristol":"84","Cambridge":"5","Cardiff":"144","Durham":"351-400","Edinburgh":"19","Exeter":"99","Glasgow":"54","Imperial":"7","King's":"33","Leeds":"133","Liverpool":"97","Manchester":"48","Newcastle":"137","Nottingham":"125","Oxford":"3","Queen Mary":"117","Queen's Belfast":"195","Sheffield":"105","Southampton":"201-250","UCL":"9","Warwick":"161","York":"191"},
+  {sub:"Business & Management Studies","Birmingham":"126","Bristol":"151-200","Cambridge":"6","Cardiff":"141","Durham":"101","Edinburgh":"109","Exeter":"201-250","Glasgow":"151-200","Imperial":"22","King's":"66","Leeds":"77","Liverpool":"141","LSE":"11","Manchester":"41","Newcastle":"151-200","Nottingham":"144","Oxford":"5","Queen Mary":"251-300","Queen's Belfast":"351-400","Sheffield":"201-250","Southampton":"251-300","UCL":"68","Warwick":"35","York":"401-450"},
+  {sub:"Chemistry","Birmingham":"130","Bristol":"62","Cambridge":"2","Cardiff":"188","Durham":"177","Edinburgh":"58","Glasgow":"81","Imperial":"10","King's":"100","Leeds":"130","Liverpool":"95","Manchester":"23","Newcastle":"201-250","Nottingham":"91","Oxford":"5","Queen Mary":"184","Queen's Belfast":"184","Sheffield":"165","Southampton":"201-250","UCL":"24","Warwick":"126","York":"201-250"},
+  {sub:"Classics & Ancient History","Bristol":"51-150","Cambridge":"5","Durham":"29","Edinburgh":"26","Exeter":"43","King's":"36","Liverpool":"51-150","Manchester":"51-150","Oxford":"4","UCL":"51-150","Warwick":"51-150"},
+  {sub:"Communication & Media","Birmingham":"51-100","Bristol":"101-150","Cambridge":"12","Cardiff":"37","Edinburgh":"36","Exeter":"151-200","Glasgow":"51-100","King's":"19","Leeds":"34","Liverpool":"101-150","LSE":"6","Manchester":"51-100","Newcastle":"101-150","Nottingham":"151-200","Queen Mary":"151-200","Sheffield":"51-100","Southampton":"201-250","UCL":"35","Warwick":"51-100","York":"151-200"},
+  {sub:"Computer Science","Birmingham":"127","Bristol":"111","Cambridge":"8","Cardiff":"301-350","Durham":"201-250","Edinburgh":"22","Exeter":"401-450","Glasgow":"130","Imperial":"12","King's":"46","Leeds":"188","Liverpool":"158","Manchester":"58","Newcastle":"180","Nottingham":"185","Oxford":"4","Queen Mary":"78","Queen's Belfast":"251-300","Sheffield":"169","Southampton":"178","UCL":"20","Warwick":"84","York":"201-250"},
+  {sub:"Data Science & AI","Birmingham":"101-200","Bristol":"101-200","Cambridge":"9","Edinburgh":"30","Glasgow":"101-200","Imperial":"15","King's":"45","Leeds":"101-200","LSE":"51-100","Manchester":"51-100","Newcastle":"101-200","Nottingham":"101-200","Oxford":"6","Queen Mary":"51-100","Sheffield":"101-200","Southampton":"101-200","UCL":"22","Warwick":"51-100"},
+  {sub:"Dentistry","Birmingham":"19","Bristol":"51-150","Cardiff":"41","Glasgow":"51-150","King's":"5","Leeds":"51-150","Manchester":"48","Newcastle":"44","Queen Mary":"12","Queen's Belfast":"51-150","Sheffield":"35","UCL":"37"},
+  {sub:"Development Studies","Birmingham":"51-100","Bristol":"51-100","Cambridge":"6","Durham":"51-100","Edinburgh":"30","Glasgow":"101-150","Imperial":"101-150","King's":"21","Leeds":"18","LSE":"4","Manchester":"5","Newcastle":"49","Oxford":"3","Sheffield":"22","UCL":"10","Warwick":"51-100"},
+  {sub:"Earth & Marine Sciences","Birmingham":"151-200","Bristol":"18","Cambridge":"3","Cardiff":"101-150","Durham":"51-100","Edinburgh":"27","Exeter":"28","Glasgow":"151-200","Imperial":"15","King's":"201-275","Leeds":"12","Liverpool":"151-200","Manchester":"51-100","Newcastle":"101-150","Nottingham":"201-275","Oxford":"2","Sheffield":"201-275","Southampton":"38","UCL":"25"},
+  {sub:"Economics & Econometrics","Birmingham":"154","Bristol":"108","Cambridge":"10","Cardiff":"301-350","Durham":"146","Edinburgh":"80","Exeter":"180","Glasgow":"109","Imperial":"29","King's":"119","Leeds":"145","Liverpool":"251-300","LSE":"6","Manchester":"68","Newcastle":"251-300","Nottingham":"96","Oxford":"8","Queen Mary":"87","Queen's Belfast":"251-300","Sheffield":"201-250","Southampton":"163","UCL":"17","Warwick":"25","York":"170"},
+  {sub:"Education","Birmingham":"43","Bristol":"44","Cambridge":"6","Cardiff":"151-200","Durham":"66","Edinburgh":"9","Exeter":"101-150","Glasgow":"51","King's":"16","Leeds":"76","Manchester":"35","Newcastle":"151-200","Nottingham":"56","Oxford":"3","Queen's Belfast":"151-200","Sheffield":"101-150","Southampton":"151-200","UCL":"1","Warwick":"151-200","York":"81"},
+  {sub:"Engineering - Chemical","Birmingham":"68","Cambridge":"5","Edinburgh":"65","Imperial":"4","Leeds":"83","Manchester":"17","Newcastle":"151-200","Nottingham":"81","Oxford":"9","Queen Mary":"151-200","Queen's Belfast":"151-200","Sheffield":"101-150","Southampton":"301-350","UCL":"17"},
+  {sub:"Engineering - Civil","Birmingham":"101-150","Bristol":"51-100","Cambridge":"9","Cardiff":"151-200","Durham":"201-275","Edinburgh":"51-100","Exeter":"151-200","Glasgow":"101-150","Imperial":"7","Leeds":"51-100","Liverpool":"151-200","Manchester":"51-100","Newcastle":"101-150","Nottingham":"51-100","Oxford":"12","Queen's Belfast":"151-200","Sheffield":"51-100","Southampton":"101-150","UCL":"25","Warwick":"201-275"},
+  {sub:"Engineering - Electrical","Birmingham":"115","Bristol":"151-200","Cambridge":"6","Cardiff":"201-250","Durham":"251-300","Edinburgh":"61","Exeter":"301-350","Glasgow":"127","Imperial":"9","King's":"95","Leeds":"151-200","Liverpool":"201-250","Manchester":"34","Newcastle":"151-200","Nottingham":"97","Oxford":"7","Queen Mary":"119","Queen's Belfast":"151-200","Sheffield":"119","Southampton":"87","UCL":"39","Warwick":"139","York":"251-300"},
+  {sub:"Engineering - Mechanical","Birmingham":"78","Bristol":"66","Cambridge":"4","Cardiff":"151-200","Durham":"351-400","Edinburgh":"87","Exeter":"301-350","Glasgow":"120","Imperial":"9","King's":"151-200","Leeds":"109","Liverpool":"151-200","Manchester":"27","Newcastle":"201-250","Nottingham":"66","Oxford":"7","Queen Mary":"151-200","Queen's Belfast":"151-200","Sheffield":"63","Southampton":"81","UCL":"57","Warwick":"125"},
+  {sub:"Engineering - Mineral","Exeter":"26","Glasgow":"51-100","Imperial":"8","Leeds":"44","Newcastle":"51-100"},
+  {sub:"English Language & Literature","Birmingham":"30","Bristol":"42","Cambridge":"1","Cardiff":"62","Durham":"26","Edinburgh":"6","Exeter":"44","Glasgow":"30","King's":"14","Leeds":"29","Liverpool":"90","Manchester":"22","Newcastle":"65","Nottingham":"58","Oxford":"2","Queen Mary":"34","Queen's Belfast":"72","Sheffield":"60","Southampton":"151-200","UCL":"12","Warwick":"27","York":"28"},
+  {sub:"Environmental Sciences","Birmingham":"108","Bristol":"100","Cambridge":"6","Cardiff":"151-200","Durham":"301-350","Edinburgh":"43","Exeter":"23","Glasgow":"125","Imperial":"11","King's":"151-200","Leeds":"39","Liverpool":"201-250","Manchester":"45","Newcastle":"97","Nottingham":"151-200","Oxford":"2","Queen Mary":"501-550","Queen's Belfast":"117","Sheffield":"121","Southampton":"137","UCL":"23","Warwick":"301-350","York":"143"},
+  {sub:"Geography","Birmingham":"51-100","Bristol":"15","Cambridge":"3","Cardiff":"51-100","Durham":"6","Edinburgh":"19","Exeter":"38","Glasgow":"51-100","King's":"14","Leeds":"26","Liverpool":"101-150","LSE":"2","Manchester":"9","Newcastle":"22","Nottingham":"51-100","Oxford":"1","Queen Mary":"51-100","Queen's Belfast":"151-200","Sheffield":"31","Southampton":"101-150","UCL":"5","York":"151-200"},
+  {sub:"Geology","Birmingham":"101-150","Bristol":"17","Cambridge":"5","Cardiff":"101-150","Durham":"51-100","Edinburgh":"27","Exeter":"20","Glasgow":"151-200","Imperial":"20","Leeds":"11","Liverpool":"151-200","Manchester":"51-100","Newcastle":"51-100","Nottingham":"201-250","Oxford":"3","Sheffield":"201-250","Southampton":"41","UCL":"30"},
+  {sub:"Geophysics","Birmingham":"101-150","Bristol":"20","Cambridge":"6","Cardiff":"101-150","Durham":"51-100","Edinburgh":"30","Exeter":"22","Glasgow":"151-200","Imperial":"19","Leeds":"12","Liverpool":"151-200","Manchester":"51-100","Newcastle":"101-150","Nottingham":"201-250","Oxford":"3","Sheffield":"201-250","Southampton":"40","UCL":"32"},
+  {sub:"History of Art","Cambridge":"8","Edinburgh":"26-50","Oxford":"11","UCL":"3"},
+  {sub:"History","Birmingham":"101-150","Bristol":"51-100","Cambridge":"3","Cardiff":"151-200","Durham":"44","Edinburgh":"22","Exeter":"51-100","Glasgow":"51-100","King's":"21","Leeds":"101-150","Liverpool":"151-200","LSE":"10","Manchester":"39","Newcastle":"201-250","Nottingham":"201-250","Oxford":"2","Queen Mary":"51-100","Queen's Belfast":"151-200","Sheffield":"101-150","Southampton":"201-250","UCL":"20","Warwick":"47","York":"51-100"},
+  {sub:"Hospitality & Leisure","Exeter":"151-175","Imperial":"101-150","Leeds":"151-175","Nottingham":"151-175","Sheffield":"151-175"},
+  {sub:"Law","Birmingham":"101-150","Bristol":"54","Cambridge":"3","Cardiff":"151-200","Durham":"49","Edinburgh":"15","Exeter":"151-200","Glasgow":"63","King's":"16","Leeds":"69","Liverpool":"101-150","LSE":"9","Manchester":"70","Newcastle":"151-200","Nottingham":"88","Oxford":"2","Queen Mary":"33","Queen's Belfast":"101-150","Sheffield":"151-200","Southampton":"201-250","UCL":"13","Warwick":"84","York":"201-250"},
+  {sub:"Library & Info Mgmt","Glasgow":"44","Liverpool":"51-100","Manchester":"23","Sheffield":"1","UCL":"3"},
+  {sub:"Linguistics","Birmingham":"19","Cambridge":"3","Cardiff":"151-200","Edinburgh":"11","Glasgow":"151-200","King's":"101-150","Leeds":"101-150","Liverpool":"201-250","Manchester":"34","Newcastle":"101-150","Nottingham":"95","Oxford":"4","Queen Mary":"52","Queen's Belfast":"301-350","Sheffield":"151-200","Southampton":"301-350","UCL":"13","Warwick":"151-200","York":"101-150"},
+  {sub:"Marketing","Birmingham":"51-100","Cambridge":"4","Durham":"51-100","Imperial":"31","King's":"45","Leeds":"51-100","Liverpool":"51-100","LSE":"10","Manchester":"26","Nottingham":"51-100","Warwick":"25"},
+  {sub:"Materials Science","Birmingham":"76","Bristol":"151-200","Cambridge":"5","Durham":"301-350","Edinburgh":"148","Exeter":"401-550","Glasgow":"141","Imperial":"10","King's":"201-250","Leeds":"124","Liverpool":"151-200","Manchester":"17","Newcastle":"301-350","Nottingham":"84","Oxford":"8","Queen Mary":"115","Sheffield":"54","Southampton":"151-200","UCL":"51","Warwick":"151-200"},
+  {sub:"Mathematics","Birmingham":"150","Bristol":"83","Cambridge":"3","Cardiff":"251-300","Durham":"151-200","Edinburgh":"29","Exeter":"151-200","Glasgow":"151-200","Imperial":"8","King's":"60","Leeds":"111","Liverpool":"251-300","LSE":"108","Manchester":"54","Newcastle":"251-300","Nottingham":"151-200","Oxford":"2","Queen Mary":"71","Queen's Belfast":"401-450","Sheffield":"151-200","Southampton":"151-200","UCL":"42","Warwick":"28","York":"301-350"},
+  {sub:"Medicine","Birmingham":"56","Bristol":"58","Cambridge":"5","Cardiff":"127","Edinburgh":"22","Exeter":"146","Glasgow":"41","Imperial":"7","King's":"11","Leeds":"91","Liverpool":"78","Manchester":"26","Newcastle":"88","Nottingham":"83","Oxford":"2","Queen Mary":"62","Queen's Belfast":"158","Sheffield":"113","Southampton":"101","UCL":"6","Warwick":"167","York":"189"},
+  {sub:"Modern Languages","Birmingham":"73","Bristol":"59","Cambridge":"2","Cardiff":"101-150","Durham":"40","Edinburgh":"12","Exeter":"101-150","Glasgow":"98","King's":"21","Leeds":"51","Liverpool":"101-150","LSE":"101-150","Manchester":"28","Newcastle":"101-150","Nottingham":"101-150","Oxford":"1","Queen Mary":"90","Queen's Belfast":"151-200","Sheffield":"101-150","Southampton":"301-350","UCL":"13","Warwick":"62","York":"151-200"},
+  {sub:"Music","Cambridge":"21"},
+  {sub:"Nursing","Birmingham":"51-100","Cardiff":"51-100","Edinburgh":"44","Exeter":"101-150","Glasgow":"51-100","King's":"2","Leeds":"51-100","Liverpool":"101-150","Manchester":"10","Nottingham":"51-100","Queen's Belfast":"48","Sheffield":"151-225","Southampton":"13"},
+  {sub:"Performing Arts","Birmingham":"101-150","Bristol":"51-100","Cambridge":"23","Durham":"51-100","Edinburgh":"101-150","Exeter":"51-100","Glasgow":"51-100","King's":"48","Leeds":"51-100","Manchester":"51-100","Newcastle":"101-150","Oxford":"18","Queen Mary":"51-100","Queen's Belfast":"51-100","Sheffield":"51-100","Warwick":"51-100","York":"51-100"},
+  {sub:"Petroleum Engineering","Imperial":"5","Leeds":"18","Liverpool":"51-100","Manchester":"12"},
+  {sub:"Pharmacy & Pharmacology","Birmingham":"82","Bristol":"85","Cambridge":"7","Cardiff":"101-150","Edinburgh":"39","Glasgow":"74","Imperial":"10","King's":"17","Leeds":"151-200","Liverpool":"65","Manchester":"18","Newcastle":"101-150","Nottingham":"8","Oxford":"3","Queen Mary":"151-200","Queen's Belfast":"19","Sheffield":"301-350","Southampton":"351-400","UCL":"3"},
+  {sub:"Philosophy","Birmingham":"151-200","Bristol":"41","Cambridge":"7","Cardiff":"201-225","Durham":"39","Edinburgh":"24","Exeter":"101-150","Glasgow":"51-100","King's":"14","Leeds":"46","LSE":"8","Manchester":"201-225","Nottingham":"151-200","Oxford":"3","Queen's Belfast":"201-225","Sheffield":"51-100","Southampton":"44","UCL":"51-100","Warwick":"38","York":"51-100"},
+  {sub:"Physics & Astronomy","Birmingham":"96","Bristol":"114","Cambridge":"5","Cardiff":"201-250","Durham":"67","Edinburgh":"42","Exeter":"251-300","Glasgow":"119","Imperial":"12","King's":"81","Leeds":"151-200","Liverpool":"147","Manchester":"34","Newcastle":"251-300","Nottingham":"111","Oxford":"3","Queen Mary":"141","Queen's Belfast":"201-250","Sheffield":"106","Southampton":"113","UCL":"25","Warwick":"137","York":"151-200"},
+  {sub:"Politics & Intl Studies","Birmingham":"101-150","Bristol":"82","Cambridge":"7","Cardiff":"151-200","Durham":"79","Edinburgh":"27","Exeter":"84","Glasgow":"87","King's":"11","Leeds":"101-150","Liverpool":"251-300","LSE":"5","Manchester":"53","Newcastle":"151-200","Nottingham":"101-150","Oxford":"2","Queen Mary":"61","Queen's Belfast":"101-150","Sheffield":"78","Southampton":"151-200","UCL":"20","Warwick":"49","York":"201-250"},
+  {sub:"Psychology","Birmingham":"82","Bristol":"55","Cambridge":"2","Cardiff":"79","Durham":"70","Edinburgh":"23","Exeter":"82","Glasgow":"91","King's":"15","Leeds":"101-150","Liverpool":"101-150","LSE":"19","Manchester":"49","Newcastle":"151-200","Nottingham":"94","Oxford":"3","Queen Mary":"201-250","Queen's Belfast":"151-200","Sheffield":"89","Southampton":"151-200","UCL":"5","Warwick":"72","York":"98"},
+  {sub:"Social Policy","Birmingham":"51-100","Bristol":"18","Cambridge":"6","Cardiff":"101-150","Edinburgh":"10","Glasgow":"51-100","King's":"31","Leeds":"51-100","LSE":"4","Manchester":"42","Nottingham":"101-150","Oxford":"2","Queen's Belfast":"51-100","Sheffield":"101-150","Southampton":"101-150","UCL":"26","Warwick":"101-150","York":"38"},
+  {sub:"Sociology","Birmingham":"101-150","Bristol":"67","Cambridge":"7","Cardiff":"101-150","Durham":"101-150","Edinburgh":"28","Exeter":"151-200","Glasgow":"64","King's":"44","Leeds":"73","Liverpool":"201-250","LSE":"6","Manchester":"20","Newcastle":"151-200","Nottingham":"201-250","Oxford":"2","Queen Mary":"201-250","Queen's Belfast":"151-200","Sheffield":"71","Southampton":"201-250","UCL":"31","Warwick":"61","York":"95"},
+  {sub:"Sports-related Subjects","Birmingham":"9","Bristol":"51-100","Durham":"51-100","Edinburgh":"20","Exeter":"18","Glasgow":"51-100","King's":"47","Leeds":"51-100","Liverpool":"101-150","Nottingham":"101-150","Queen Mary":"101-150","UCL":"35"},
+  {sub:"Statistics & Op. Research","Birmingham":"201-250","Bristol":"51-100","Cambridge":"6","Cardiff":"101-150","Durham":"201-250","Edinburgh":"33","Exeter":"201-250","Glasgow":"151-200","Imperial":"10","King's":"101-150","Leeds":"101-150","Liverpool":"101-150","LSE":"45","Manchester":"51-100","Newcastle":"101-150","Nottingham":"51-100","Oxford":"5","Queen Mary":"151-200","Sheffield":"101-150","Southampton":"51-100","UCL":"22","Warwick":"27","York":"201-250"},
+  {sub:"Theology & Divinity","Birmingham":"31","Bristol":"101-150","Cambridge":"7","Durham":"4","Edinburgh":"16","Exeter":"48","Glasgow":"101-150","King's":"45","Leeds":"51-100","Manchester":"51-100","Nottingham":"101-150","Oxford":"2","UCL":"101-150","Warwick":"101-150"},
+  {sub:"Veterinary Science","Bristol":"42","Cambridge":"23","Edinburgh":"6","Glasgow":"31","Liverpool":"11","Nottingham":"39"},
+];
+
+const h2hData = {
+  "Birmingham":     {shared:35,w:5,d:3,l:27},
+  "Bristol":        {shared:33,w:4,d:4,l:25},
+  "Cambridge":      {shared:35,w:1,d:0,l:34},
+  "Cardiff":        {shared:31,w:9,d:9,l:13},
+  "Durham":         {shared:29,w:9,d:1,l:19},
+  "Edinburgh":      {shared:36,w:0,d:0,l:36},
+  "Exeter":         {shared:31,w:12,d:4,l:15},
+  "Glasgow":        {shared:36,w:5,d:3,l:28},
+  "Imperial":       {shared:22,w:0,d:0,l:22},
+  "King's":         {shared:32,w:4,d:2,l:26},
+  "Leeds":          {shared:36,w:8,d:3,l:25},
+  "LSE":            {shared:15,w:0,d:1,l:14},
+  "Manchester":     {shared:36,w:0,d:2,l:34},
+  "Newcastle":      {shared:32,w:14,d:6,l:12},
+  "Nottingham":     {shared:36,w:12,d:5,l:19},
+  "Oxford":         {shared:32,w:0,d:0,l:32},
+  "Queen Mary":     {shared:26,w:9,d:3,l:14},
+  "Queen's Belfast":{shared:26,w:14,d:5,l:7},
+  "Sheffield":      {shared:34,w:12,d:3,l:19},
+  "Southampton":    {shared:31,w:13,d:3,l:15},
+  "UCL":            {shared:35,w:0,d:1,l:34},
+  "Warwick":        {shared:27,w:6,d:2,l:19},
+  "York":           {shared:23,w:14,d:0,l:9},
+};
+
+// ---- helpers ----
+function parseNum(v){
+  if(!v) return null;
+  v=String(v).trim();
+  let m=v.match(/^(\d+)-(\d+)$/); if(m) return parseInt(m[1]);
+  m=v.match(/^=?(\d+)$/); if(m) return parseInt(m[1]);
+  return null;
+}
+function deltaStyle(d){
+  if(d>0) return`<span class="delta-pill dp-up">+${d}</span>`;
+  if(d<0) return`<span class="delta-pill dp-dn">${d}</span>`;
+  return`<span class="delta-pill dp-eq">—</span>`;
+}
+function cellClass(v, allVals, isLiv){
+  const n=parseNum(v);
+  if(!v || n===null) return isLiv ? 'c-liv-none' : 'c-none';
+  const nums=allVals.map(parseNum).filter(x=>x!==null);
+  const best=nums.length>1 && n===Math.min(...nums);
+  if(isLiv){
+    if(best) return 'c-liv-gold';
+    if(n<=50) return 'c-liv-t50';
+    if(n<=100) return 'c-liv';
+    return 'c-liv-low';
+  }
+  if(best) return 'c-gold';
+  if(n<=50) return 'c-t50';
+  if(n<=100) return 'c-t100';
+  return 'c-low';
+}
+
+// ---- OVERVIEW ----
+const sortedSummary=[...summary].sort((a,b)=>b.top100-a.top100);
+document.getElementById('overview-body').innerHTML=sortedSummary.map((d,i)=>{
+  const rc=d.isLiv?'class="liv-row"':'';
+  const bs=d.best<=10?'background:#fac775;color:#412402':d.best<=50?'background:#e1f5ee;color:#085041':'background:#e6f1fb55;color:#185fa5';
+  const d50=d.top50-d.t50_25, d100=d.top100-d.t100_25, d200=d.top200-d.t200_25;
+  const namStyle=d.isLiv?'font-weight:600;color:#1d4ed8':'';
+  return`<tr ${rc}>
+    <td class="left" style="color:#5f5e5a;font-size:11px">${i+1}</td>
+    <td class="left" style="${namStyle}">${d.s}${d.isLiv?' ★':''}</td>
+    <td>${d.subj}</td>
+    <td style="${d.top10>0?'color:#ba7517;font-weight:500':'color:#5f5e5a'}">${d.top10}</td>
+    <td>${d.top50}</td><td>${deltaStyle(d50)}</td>
+    <td style="${d.isLiv?'color:#1d4ed8;font-weight:600':d.top100>=30?'color:#185fa5;font-weight:500':''}">${d.top100}</td><td>${deltaStyle(d100)}</td>
+    <td>${d.top200}</td><td>${deltaStyle(d200)}</td>
+    <td><span style="padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500;${bs}">#${d.best}</span></td>
+  </tr>`;
+}).join('');
+
+// ---- MATRIX ----
+// Build header
+const matrixHead=document.getElementById('matrix-head');
+matrixHead.innerHTML=`<tr><th class="left" style="min-width:170px">Subject</th>${SHORTS.map(s=>
+  s==='Liverpool'
+  ? `<th class="liv-header">${s}</th>`
+  : `<th>${s}</th>`
+).join('')}</tr>`;
+
+let matrixFilter='all';
+function renderMatrix(){
+  let rows=matrixRaw;
+  if(matrixFilter==='liv_ranked') rows=rows.filter(r=>r.Liverpool!=null);
+  if(matrixFilter==='liv_top100') rows=rows.filter(r=>{const n=parseNum(r.Liverpool);return n&&n<=100;});
+  if(matrixFilter==='liv_best') rows=rows.filter(r=>{
+    const l=parseNum(r.Liverpool); if(!l) return false;
+    const peers=SHORTS.filter(s=>s!=='Liverpool').map(s=>parseNum(r[s])).filter(x=>x);
+    return peers.length>0 && l<=Math.min(...peers);
+  });
+  document.getElementById('matrix-body').innerHTML=rows.map(r=>{
+    const allV=SHORTS.map(s=>r[s]);
+    return`<tr><td class="left">${r.sub}</td>${SHORTS.map(s=>{
+      const v=r[s];
+      const cls=cellClass(v,allV,s==='Liverpool');
+      return`<td class="${cls}">${v||'—'}</td>`;
+    }).join('')}</tr>`;
+  }).join('');
+}
+renderMatrix();
+function filterMatrix(f,el){
+  matrixFilter=f;
+  document.querySelectorAll('#filter-row .filter-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on'); renderMatrix();
+}
+
+// ---- H2H ----
+const h2hOrder=[...Object.entries(h2hData)].sort((a,b)=>{
+  const sa=a[1].w-a[1].l, sb=b[1].w-b[1].l; return sb-sa;
+});
+document.getElementById('h2h-grid').innerHTML=h2hOrder.map(([peer,d])=>{
+  const t=d.shared, wP=Math.round(d.w/t*100), dP=Math.round(d.d/t*100), lP=100-wP-dP;
+  const outC=d.w>d.l?'#1d4ed8':d.w<d.l?'#993c1d':'#5f5e5a';
+  const out=d.w>d.l?'✓ Liverpool ahead':d.w<d.l?`${peer} ahead`:'Even';
+  return`<div class="h2h-card">
+    <div class="h2h-title"><span>vs ${peer}</span><span class="h2h-outcome" style="color:${outC}">${out}</span></div>
+    <div class="h2h-bar">
+      ${wP>0?`<div class="h2h-w" style="width:${wP}%">${d.w}</div>`:''}
+      ${dP>0?`<div class="h2h-t" style="width:${dP}%">${d.d}</div>`:''}
+      ${lP>0?`<div class="h2h-l" style="width:${lP}%">${d.l}</div>`:''}
+    </div>
+    <div class="h2h-labels"><span style="color:#1d4ed8">Liv wins</span><span>${d.shared} shared</span><span style="color:#a32d2d">${peer} wins</span></div>
+  </div>`;
+}).join('');
+
+// ---- CHART ----
+function buildChart(){
+  if(window._chartBuilt)return; window._chartBuilt=true;
+  const co=[...summary].sort((a,b)=>b.top100-a.top100);
+  const isLiv=co.map(d=>d.isLiv||false);
+  new Chart(document.getElementById('main-chart'),{
+    type:'bar',
+    data:{
+      labels:co.map(d=>d.s),
+      datasets:[
+        {label:'Top 50',  data:co.map(d=>d.top50),            backgroundColor:co.map((d,i)=>isLiv[i]?'#1d4ed8':'#ba7517'), borderWidth:0},
+        {label:'51–100',  data:co.map(d=>d.top100-d.top50),   backgroundColor:co.map((d,i)=>isLiv[i]?'#3b82f6':'#378add'), borderWidth:0},
+        {label:'101–200', data:co.map(d=>d.top200-d.top100),  backgroundColor:co.map((d,i)=>isLiv[i]?'#93c5fd':'#b5d4f4'), borderWidth:0},
+        {label:'201+',    data:co.map(d=>d.subj-d.top200),    backgroundColor:co.map((d,i)=>isLiv[i]?'#dbeafe':'#d3d1c7'), borderWidth:0},
+      ]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      scales:{x:{stacked:true,max:55},y:{stacked:true,ticks:{font:{size:11}}}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{title:ctx=>ctx[0].label}}
+      }
+    }
+  });
+}
+
+// ---- TAB SWITCHER ----
+function show(name){
+  ['overview','matrix','h2h','chart'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===name?'block':'none';
+  });
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active',['overview','matrix','h2h','chart'][i]===name);
+  });
+  if(name==='chart') setTimeout(buildChart,50);
+}
+</script>
+</body>
+</html>
